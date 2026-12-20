@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<!-- Admin page: edits data/extra_cities.json through tools/admin_server.py (not linked from the quiz) -->
+<!-- Admin page: edits data/extra_cities.json through tools/geo_quiz_admin_server.py (not linked from the quiz) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="adminTitle">Städte bearbeiten – Geo-Quiz</title>
@@ -18,7 +18,7 @@
       Gespeichert wird in <code>data/extra_cities.json</code>, die Daten werden sofort neu gebaut.
     </p>
     <p class="feedback is-wrong read-only" data-i18n="adminNeedsServer">
-      Ändern geht nur über den Admin-Server: <code>py tools/admin_server.py</code> starten und
+      Ändern geht nur über den Admin-Server: <code>py tools/geo_quiz_admin_server.py</code> starten und
       <a href="http://localhost:8001/">http://localhost:8001/</a> öffnen.
     </p>
 
@@ -55,7 +55,7 @@
 </main>
 <script type="module">
   import { startCityList } from "./assets/js/city-list.js";
-  startCityList({ admin: true }); // editable when served by tools/admin_server.py
+  startCityList({ admin: true }); // editable when served by tools/geo_quiz_admin_server.py
 </script>
 </body>
 </html>

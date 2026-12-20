@@ -1,6 +1,6 @@
 /*
  * The list of all places, for cities.html (view only) and admin.html (adding and removing cities,
- * only when served by tools/admin_server.py).
+ * only when served by tools/geo_quiz_admin_server.py).
  */
 import { setupCustomCityForm } from "./custom-city-form.js";
 import { CONTINENTS, loadData, loadPlaces } from "./data.js";
@@ -148,7 +148,7 @@ async function reload() {
   render();
 }
 
-/** `admin`: the page is admin.html; it can edit if tools/admin_server.py serves it. */
+/** `admin`: the page is admin.html; it can edit if tools/geo_quiz_admin_server.py serves it. */
 export async function startCityList({ admin }) {
   fillSelect(filters.elements.status, Object.entries(t.statusFilters));
   fillSelect(filters.elements.continent, Object.entries(CONTINENTS));

@@ -3,7 +3,7 @@
 Usage:  py tools/find_city.py Köln
 
 Shows whether the city is already in the quiz and the entry to add it to
-data/extra_cities.json. Easier: add it in admin.html (py tools/admin_server.py).
+data/extra_cities.json. Easier: add it in admin.html (py tools/geo_quiz_admin_server.py).
 """
 import json
 import sys

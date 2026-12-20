@@ -1,9 +1,9 @@
 """Serves the app folder read-only, reachable from other devices in the network (phones, tablets).
 
-Usage:  py tools/static_server.py [port]      (default 8009)
+Usage:  py tools/geo_quiz_server.py [port]      (default 8009)
 
 Unlike `py -m http.server`, it tells browsers not to cache, so changed files show up on the next reload.
-Editing cities (admin.html) needs tools/admin_server.py instead.
+Editing cities (admin.html) needs tools/geo_quiz_admin_server.py instead.
 """
 
 import sys

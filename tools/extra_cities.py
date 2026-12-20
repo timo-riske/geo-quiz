@@ -1,6 +1,6 @@
 """Own additions to the well-known cities, kept in data/extra_cities.json.
 
-Edited in admin.html (served by  py tools/admin_server.py) or by hand:
+Edited in admin.html (served by  py tools/geo_quiz_admin_server.py) or by hand:
 - "places": Natural Earth places, by country code and English name (as listed in cities.html)
 - "custom": cities missing in Natural Earth, with German name, country code and
   coordinates in decimal degrees (WGS 84), e.g.

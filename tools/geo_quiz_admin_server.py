@@ -1,8 +1,8 @@
 """Admin server: serves admin.html, where cities are added to data/extra_cities.json and removed again.
 
-Usage:  py tools/admin_server.py [port]      (default 8001, only reachable from this computer)
+Usage:  py tools/geo_quiz_admin_server.py [port]      (default 8001, only reachable from this computer)
 
-A server of its own, separate from the one serving the quiz (tools/static_server.py): only this one
+A server of its own, separate from the one serving the quiz (tools/geo_quiz_server.py): only this one
 accepts changes, and cities.html (the list linked from the quiz) never edits.
 After each change the data is rebuilt (tools/build_data.py), so the quiz uses it right away.
 """

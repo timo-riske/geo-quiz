@@ -374,7 +374,7 @@ button:disabled { cursor: default; }
 .status-capital, .status-known, .status-extra { color: var(--correct); font-weight: 600; }
 .status-excluded { color: var(--wrong); }
 .status-none { color: var(--ink-soft); }
-/* parts of admin.html that depend on whether tools/admin_server.py serves it */
+/* parts of admin.html that depend on whether tools/geo_quiz_admin_server.py serves it */
 body:not(.editable) .edit-only, body.editable .read-only { display: none !important; }
 #custom-city { margin: 12px 0; padding: 12px; border: 2px dashed var(--land); border-radius: 12px; }
 .options input[type="text"],

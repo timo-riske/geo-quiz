@@ -29,7 +29,7 @@ German and English: the button next to it switches (reloads the page; not offere
 `?lang=en` / `?lang=de` in the address sets the language (and keeps it for later visits, like the button). The pages are written in German, `data-i18n` marks what
 `assets/js/i18n.js` replaces; all texts built in JS are there too. Country, state and city names come from the data
 (`nameEn`, only where it differs); in English the German name is still accepted when typed.
-The messages of `tools/admin_server.py` (admin.html) are German only.
+The messages of `tools/geo_quiz_admin_server.py` (admin.html) are German only.
 On the world map the modes can be limited to one continent; small states (< 10,000 km²) can be left out.
 `outlines.html` shows all outlines at once, to check which countries are recognisable.
 `cities.html` lists all Natural Earth places with coordinates and quiz status (view only).
@@ -37,14 +37,14 @@ On the world map the modes can be limited to one continent; small states (< 10,0
 again. It is not linked from the quiz, only works through its own local server and is never meant to be hosted:
 
 ```
-py tools/admin_server.py
+py tools/geo_quiz_admin_server.py
 ```
 Then open http://localhost:8001/ (`start_admin.bat` opens PowerShell in the project folder with this command in the clipboard). It is reachable only from this computer and has no login.
 
 ## Run locally
 
 ```
-py tools/static_server.py
+py tools/geo_quiz_server.py
 ```
 Then open http://localhost:8009/ (`start_server.bat` opens PowerShell with the command in the clipboard; opening the file directly does not work, the data is fetched).
 It is reachable from other devices in the network too (phones, tablets). `py -m http.server` works as well.
@@ -71,8 +71,8 @@ The source files are downloaded to `data/raw/` on the first run.
   Natural Earth's POP_MAX, which counts the whole metro area; display only (`tools/populations.py`)
 - `data/extra_cities.json` – own additions to the well-known cities (edited in `admin.html` or by hand,
   see `tools/extra_cities.py`)
-- `tools/static_server.py` – serves the quiz (without caching, so rebuilt data shows up on reload)
-- `tools/admin_server.py` – admin server (localhost only): serves `admin.html` and saves its changes, then rebuilds the data
+- `tools/geo_quiz_server.py` – serves the quiz (without caching, so rebuilt data shows up on reload)
+- `tools/geo_quiz_admin_server.py` – admin server (localhost only): serves `admin.html` and saves its changes, then rebuilds the data
 - `tools/find_city.py` – looks up a city on the command line (`py tools/find_city.py Venedig`)
 - `tools/places.py` – all places with their quiz status (for `cities.html` and `find_city.py`)
 - `tools/sources.py` – downloads and reads the Natural Earth files

@@ -1,8 +1,8 @@
 /*
- * Editing data/extra_cities.json from admin.html through the admin server (tools/admin_server.py).
+ * Editing data/extra_cities.json from admin.html through the admin server (tools/geo_quiz_admin_server.py).
  */
 
-/** True if the page is served by tools/admin_server.py. */
+/** True if the page is served by tools/geo_quiz_admin_server.py. */
 export async function isAdminServer() {
   try {
     const response = await fetch("api/status", { cache: "no-store" });

@@ -238,7 +238,7 @@ const PAGE_EN = {
   editCities: "Edit cities",
   adminHint: '"Add" puts a city into the quiz as a well-known city, "Remove" takes own additions out again.'
     + " Saved in <code>data/extra_cities.json</code>, the data is rebuilt right away.",
-  adminNeedsServer: "Editing only works through the admin server: start <code>py tools/admin_server.py</code>"
+  adminNeedsServer: "Editing only works through the admin server: start <code>py tools/geo_quiz_admin_server.py</code>"
     + ' and open <a href="http://localhost:8001/">http://localhost:8001/</a>.',
   customCity: "City with own coordinates:",
   name: "Name",
