@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Admin page: edits data/extra_cities.json through tools/admin_server.py (not linked from the quiz) -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="adminTitle">Städte bearbeiten – Geo-Quiz</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/js/theme.js"></script>
+</head>
+<body>
+<main class="wide">
+  <section class="panel">
+    <h1 data-i18n="editCities">Städte bearbeiten</h1>
+    <p class="hint edit-only" data-i18n="adminHint">
+      Mit „Hinzufügen“ kommt eine Stadt als bekannte Stadt ins Quiz, „Entfernen“ nimmt eigene Ergänzungen wieder heraus.
+      Gespeichert wird in <code>data/extra_cities.json</code>, die Daten werden sofort neu gebaut.
+    </p>
+    <p class="feedback is-wrong read-only" data-i18n="adminNeedsServer">
+      Ändern geht nur über den Admin-Server: <code>py tools/admin_server.py</code> starten und
+      <a href="http://localhost:8001/">http://localhost:8001/</a> öffnen.
+    </p>
+
+    <form id="custom-city" class="options edit-only">
+      <strong data-i18n="customCity">Stadt mit eigenen Koordinaten:</strong>
+      <label><span data-i18n="name">Name</span> <input type="text" name="name" required placeholder="z. B. Köln" data-i18n-placeholder="examplePlaceholder"></label>
+      <label><span data-i18n="country">Land</span> <select name="country"></select></label>
+      <label><span data-i18n="latitude">Breite (lat)</span> <input type="text" name="lat" required inputmode="decimal" placeholder="50.94" size="7"></label>
+      <label><span data-i18n="longitude">Länge (lon)</span> <input type="text" name="lon" required inputmode="decimal" placeholder="6.96" size="7"></label>
+      <button type="submit" class="small" data-i18n="add">Hinzufügen</button>
+    </form>
+
+    <form id="filters" class="options">
+      <label><span data-i18n="search">Suche</span> <input type="search" name="query" placeholder="z. B. Venedig" data-i18n-placeholder="searchPlaceholder"></label>
+      <label><span data-i18n="status">Status</span> <select name="status"></select></label>
+      <label><span data-i18n="region">Gebiet</span> <select name="continent"></select></label>
+      <span id="count" class="hint"></span>
+    </form>
+    <p id="message" class="feedback" aria-live="polite"></p>
+
+    <div class="table-wrap">
+      <table class="city-table">
+        <thead>
+          <tr>
+            <th data-i18n="city">Stadt</th><th data-i18n="country">Land</th><th class="number" data-i18n="population">Einwohner</th>
+            <th class="number" data-i18n="latitude">Breite (lat)</th><th class="number" data-i18n="longitude">Länge (lon)</th>
+            <th data-i18n="status">Status</th><th class="edit-only"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script type="module">
+  import { startCityList } from "./assets/js/city-list.js";
+  startCityList({ admin: true }); // editable when served by tools/admin_server.py
+</script>
+</body>
+</html>

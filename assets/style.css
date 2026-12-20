@@ -1,0 +1,393 @@
+:root {
+  --ink: #1d2a44;
+  --ink-soft: #5b6782;
+  --paper: #ffffff;
+  --background: #e8eef7;
+  --accent: #2f6fde;
+  --accent-dark: #1f4fa8; /* text and lines in the accent colour */
+  --accent-hover: #1f4fa8; /* background of a pressed / hovered primary button */
+  --correct: #23a160;
+  --wrong: #e0474c;
+  --found: #a3dcbc;
+  --water: #bfe0f5;
+  --land: #c9cfd8;
+  --land-active: #f6f7f9;
+  --land-hover: #dce8fb;
+  --neighbour: #aab2c0;
+  --border: #ffffff; /* between countries */
+  --border-strong: #8c96a8; /* around countries that can be clicked */
+  --halo: #ffffff; /* outline around names and dots on the map */
+  --grid: #4a5a78;
+  --grid-text: #33425e;
+  --selected: #eef4ff;
+  --typed-correct: #e3f5ea;
+  --typed-wrong: #fbe5e6;
+  --cover-a: #eef3fa;
+  --cover-b: #e4ebf5;
+  --shadow: rgba(29, 42, 68, 0.12);
+  --radius: 18px;
+  color-scheme: light;
+  font-size: clamp(16px, 0.8vw + 12px, 20px);
+}
+
+/* dark mode: theme.js sets data-theme by the system setting or the choice made with its button */
+:root[data-theme="dark"] {
+  --ink: #e3e8f2;
+  --ink-soft: #9aa6bd;
+  --paper: #1b2333;
+  --background: #10151f;
+  --accent: #4f86ec;
+  --accent-dark: #9dbcff;
+  --accent-hover: #3a6fd4;
+  --correct: #34b873;
+  --wrong: #ef5b60;
+  --found: #2f6b4c;
+  --water: #1c3850;
+  --land: #4a5466;
+  --land-active: #66738a;
+  --land-hover: #8096bd;
+  --neighbour: #343c4b;
+  --border: #1b2333;
+  --border-strong: #2a3242;
+  --halo: #10151f;
+  --grid: #c9d4e8;
+  --grid-text: #e3e8f2;
+  --selected: #1f2d4a;
+  --typed-correct: #1c3a2b;
+  --typed-wrong: #43232a;
+  --cover-a: #1f2838;
+  --cover-b: #253043;
+  --shadow: rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--background);
+  line-height: 1.4;
+}
+
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+main.wide { max-width: 1400px; }
+
+.panel {
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: 0 8px 30px var(--shadow);
+}
+
+h1 { margin: 0 0 16px; }
+.device-badge { font-size: 0.6em; vertical-align: middle; cursor: help; }
+h2 { margin: 8px 0 12px; }
+.hint { color: var(--ink-soft); font-size: 0.9rem; }
+a { color: var(--accent); }
+
+/* ---------- Buttons ---------- */
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 10px 18px;
+  background: var(--paper);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+button.primary { background: var(--accent); color: #fff; }
+button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+button.small { padding: 4px 12px; font-size: 0.85rem; }
+button:disabled { cursor: default; }
+.buttons { display: flex; gap: 12px; }
+
+/* ---------- Start screen ---------- */
+
+.modes { border: 0; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.modes legend { font-weight: 600; margin-bottom: 8px; }
+.mode {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 2px solid var(--land);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.mode:has(input:checked) { border-color: var(--accent); background: var(--selected); }
+.mode strong { display: block; }
+
+.options { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.options select, .map-choice select { font: inherit; margin-left: 6px; padding: 4px 8px; border-radius: 8px; }
+.check { display: flex; gap: 6px; align-items: center; }
+/* options that only matter for one mode */
+#settings:not(:has(input[value="map"]:checked)) .map-only,
+#settings:not(:has(input[value="outline"]:checked)) .outline-only,
+#settings:not(:has(input[value="cities"]:checked)) .cities-mode-only,
+#settings.no-continents .world-only,
+#settings.no-cities .cities-only,
+#settings:not(:has(input[value="cities"]:checked)) .grid-only,
+#settings:not(:has(option[value="grid"]:checked)) .grid-only,
+#settings:not(:has(input[value="cities"]:checked)) .pin-only,
+#settings:not(:has(option[value="pin"]:checked)) .pin-only { display: none; }
+
+/* ---------- Quiz ---------- */
+
+.quiz-head { display: flex; justify-content: space-between; align-items: center; color: var(--ink-soft); }
+.quiz-actions { display: flex; gap: 8px; }
+
+.stage { display: grid; gap: 16px; }
+.stage-outline { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; }
+@media (max-width: 700px) { .stage-outline { grid-template-columns: 1fr; } }
+
+/* cover over the map until the answer is given (option "hideMap") */
+.map-box { position: relative; }
+.map-box.is-covered .world-map { visibility: hidden; }
+.map-box.is-covered::after {
+  content: attr(data-cover-text);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  color: var(--ink-soft);
+  background: repeating-linear-gradient(135deg, var(--cover-a) 0 14px, var(--cover-b) 14px 28px);
+  border-radius: 12px;
+}
+
+.outline-box { display: flex; justify-content: center; }
+.outline { width: 100%; max-width: 320px; aspect-ratio: 1; }
+.outline path { fill: var(--accent); stroke: var(--accent-dark); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; fill-rule: evenodd; }
+/* lakes in an outline: cut out (mask) and their shores drawn inside the outline (clip, so twice as wide) */
+.outline .lake-cut { fill: #000; stroke: none; fill-rule: evenodd; }
+.outline .lake-shore { fill: none; stroke-width: 2.4; }
+
+.choices { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 16px; }
+.choices:empty { display: none; }
+.choice.is-correct { background: var(--correct); border-color: var(--correct); color: #fff; }
+.choice.is-wrong { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+
+/* typed answer */
+.choices:has(.typed-answer) { display: block; }
+.typed-answer { display: flex; flex-wrap: wrap; gap: 10px; }
+.typed-answer input {
+  flex: 1 1 240px;
+  font: inherit;
+  padding: 10px 14px;
+  border: 2px solid var(--land);
+  border-radius: 12px;
+}
+.typed-answer input:focus { outline: none; border-color: var(--accent); }
+.typed-answer input.is-correct { border-color: var(--correct); background: var(--typed-correct); }
+.typed-answer input.is-wrong { border-color: var(--wrong); background: var(--typed-wrong); }
+.typed-hint { flex-basis: 100%; margin: 0; min-height: 1.4em; color: var(--ink-soft); }
+
+.feedback { min-height: 1.4em; font-weight: 600; }
+.feedback.is-correct { color: var(--correct); }
+.feedback.is-wrong { color: var(--wrong); }
+
+.result { font-size: 1.6rem; font-weight: 700; }
+
+/* ---------- Touch devices: full-screen map (all modes with a map but "Umriss erkennen") ---------- */
+/* question at the top, the map fills the rest; answers, feedback and buttons float over the bottom
+   edge only while there is something to show, so the map never moves under the finger */
+
+.touch .quiz:has(.stage-map) {
+  --bottom-reserve: 60px; /* strip kept free for the floating buttons: the map is fitted above it */
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.touch .quiz:has(.stage-map) .quiz-top {
+  padding: 6px 12px 8px;
+  padding-top: max(6px, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--border);
+}
+.touch .quiz:has(.stage-map) [data-part="prompt"] { margin: 2px 0 0; font-size: 1.15rem; }
+.touch .quiz:has(.stage-map):has(.choices:not(:empty)) { --bottom-reserve: 84px; } /* typing field */
+.touch .quiz:has(.stage-map) .stage {
+  flex: 1;
+  min-height: 0;
+  display: block;
+  overflow: hidden;
+  background: var(--water);
+}
+/* the neighbouring land keeps being drawn into the reserved strip (overflow), so the map still fills the screen */
+.touch .quiz:has(.stage-map) .map-zoom { position: relative; height: 100%; }
+.map-zoom .zoom-reset { position: absolute; top: 10px; right: 10px; box-shadow: 0 4px 14px var(--shadow); }
+.map-zoom .zoom-reset[hidden] { display: none; }
+/* the fingers zoom the map itself (map-zoom.js), not the page */
+.world-map.zoomable { touch-action: none; }
+.touch .quiz:has(.stage-map) .world-map {
+  height: calc(100% - var(--bottom-reserve));
+  max-height: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.touch .quiz:has(.stage-map) .quiz-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  pointer-events: none; /* the map stays tappable between the floating parts */
+}
+.touch .quiz:has(.stage-map) .quiz-bottom > * { pointer-events: auto; box-shadow: 0 4px 14px var(--shadow); }
+.touch .quiz:has(.stage-map) .quiz-bottom > [hidden],
+.touch .quiz:has(.stage-map) .feedback:empty { display: none; }
+.touch .quiz:has(.stage-map) .feedback {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  text-align: center;
+}
+.touch .quiz:has(.stage-map) .typed-hint:empty { display: none; }
+.touch .quiz:has(.stage-map) .choices {
+  flex: 1 1 320px;
+  margin: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+/* ---------- World map ---------- */
+
+.world-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  background: var(--water);
+  border-radius: 12px;
+}
+.world-map .country {
+  fill: var(--land);
+  stroke: var(--border);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  fill-rule: evenodd;
+}
+.world-map .neighbour { fill: var(--neighbour); }
+.world-map .lake { fill: var(--water); fill-rule: evenodd; }
+.world-map .inset { fill: var(--water); stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.world-map .selectable { fill: var(--land-active); stroke: var(--border-strong); cursor: pointer; }
+.world-map .selectable:hover { fill: var(--land-hover); }
+.world-map .marker { fill: var(--land-active); stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; fill-opacity: 0.85; }
+.world-map .found, .world-map .found:hover { fill: var(--found); }
+.world-map .asked { fill: var(--accent); }
+.world-map.capital-quiz .marker:not(.asked, .correct, .wrong) { display: none; }
+.world-map .correct, .world-map .correct:hover { fill: var(--correct); }
+.world-map .wrong, .world-map .wrong:hover { fill: var(--wrong); }
+/* fade from the answer colour back to the normal colour (duration set in world-map.js) */
+.world-map .fading-correct { animation: fade-correct var(--fade-duration) ease-in forwards; }
+.world-map .fading-wrong { animation: fade-wrong var(--fade-duration) ease-in forwards; }
+.world-map .city { pointer-events: none; }
+.world-map .city circle { fill: var(--ink); stroke: var(--halo); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.world-map .city text {
+  fill: var(--ink);
+  font-weight: 700;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.world-map .correct-city circle { fill: var(--correct); }
+.world-map .correct-city text { fill: var(--correct); }
+.world-map .wrong-city circle { fill: var(--wrong); }
+.world-map .wrong-city text { fill: var(--wrong); }
+/* city quiz: the states are only the background, every click counts */
+.world-map.city-quiz { cursor: crosshair; }
+.world-map.city-quiz .country:not(.neighbour) { fill: var(--land-active); stroke: var(--border-strong); }
+/* option "hideBorders": stroke in the fill colour, so no seams remain between the states */
+.world-map.city-quiz.no-borders .country:not(.neighbour) { stroke: var(--land-active); }
+.world-map .city-dots { pointer-events: none; }
+.world-map .kept-cities circle { stroke: var(--halo); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.world-map .kept-cities .correct-city { fill: var(--correct); }
+.world-map .kept-cities .wrong-city { fill: var(--wrong); }
+.world-map .city-dots circle { fill: var(--ink); fill-opacity: 0.75; }
+/* what a click would choose (city-mode.js), like .selectable:hover for countries */
+.world-map .city-dots circle.hover { fill: var(--accent); fill-opacity: 1; stroke: var(--accent); stroke-width: 5; vector-effect: non-scaling-stroke; }
+/* the dot chosen by a tap, waiting for "Bestätigen" (touch devices) */
+.world-map .city-dots circle.selected { fill: var(--accent); fill-opacity: 1; stroke: var(--accent); stroke-width: 9; vector-effect: non-scaling-stroke; }
+.world-map .cell-hover { fill: var(--land-hover); fill-opacity: 0.8; pointer-events: none; }
+.world-map .guess line { stroke: var(--wrong); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.world-map .guess .pin { fill: var(--wrong); stroke: var(--halo); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.world-map .grid { pointer-events: none; }
+/* pin before it is confirmed (touch devices): the large invisible grip is what the finger drags */
+.world-map .draft-pin { touch-action: none; cursor: grab; }
+.world-map .draft-pin .grip { fill: transparent; }
+.world-map .draft-pin .pin { fill: var(--accent); stroke: var(--halo); } /* sizes: sizeDraftPin */
+.world-map .grid rect { fill: none; stroke: var(--grid); stroke-opacity: 0.7; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.world-map .grid line { stroke: var(--grid); stroke-opacity: 0.45; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.world-map .grid text {
+  fill: var(--grid-text);
+  font-weight: 700;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--halo);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.world-map .cell-mark { pointer-events: none; fill-opacity: 0.45; }
+.world-map .correct-cell { fill: var(--correct); }
+.world-map .wrong-cell { fill: var(--wrong); }
+.world-map .fading-city { animation: fade-city var(--fade-duration) ease-in forwards; }
+@keyframes fade-city { to { opacity: 0; } }
+@keyframes fade-correct { from { fill: var(--correct); } }
+@keyframes fade-wrong { from { fill: var(--wrong); } }
+
+/* ---------- Gallery ---------- */
+
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.tile { margin: 0; text-align: center; font-size: 0.8rem; }
+.tile .outline { max-width: 120px; }
+
+/* ---------- City list ---------- */
+
+.table-wrap { overflow-x: auto; margin-top: 12px; }
+.city-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.city-table th, .city-table td { padding: 6px 10px; border-bottom: 1px solid var(--background); text-align: left; vertical-align: middle; }
+.city-table th { position: sticky; top: 0; background: var(--paper); }
+.city-table .number { text-align: right; font-variant-numeric: tabular-nums; }
+.city-table code { font-size: 0.8rem; }
+.status { white-space: nowrap; }
+.status-capital, .status-known, .status-extra { color: var(--correct); font-weight: 600; }
+.status-excluded { color: var(--wrong); }
+.status-none { color: var(--ink-soft); }
+/* parts of admin.html that depend on whether tools/admin_server.py serves it */
+body:not(.editable) .edit-only, body.editable .read-only { display: none !important; }
+#custom-city { margin: 12px 0; padding: 12px; border: 2px dashed var(--land); border-radius: 12px; }
+.options input[type="text"],
+.options input[type="search"] { font: inherit; margin-left: 6px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--land); }
+
+/* ---------- Theme button (theme.js) ---------- */
+
+/* bottom right, so it never covers the buttons at the top of the quiz */
+/* language and theme buttons (theme.js) */
+.page-toggles { position: fixed; bottom: 12px; right: 12px; z-index: 10; display: flex; gap: 8px; }
+/* not over the full-screen map on touch devices (the theme can be switched in the menu) */
+.touch body:has(#quiz:not([hidden]) .stage-map) .page-toggles { display: none; }
+/* switching the language reloads the page, which would end the game */
+body:has(#quiz:not([hidden])) .lang-toggle { display: none; }
+/* an English page until i18n.js has translated it (the HTML is German) */
+html.translating body { visibility: hidden; }

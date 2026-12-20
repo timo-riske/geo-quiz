@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="citiesTitle">Alle Städte – Geo-Quiz</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/js/theme.js"></script>
+</head>
+<body>
+<main class="wide">
+  <section class="panel">
+    <h1 data-i18n="allCities">Alle Städte</h1>
+    <p class="hint" data-i18n="citiesHint">
+      <a href="./">Zurück zum Quiz</a> · Alle Orte aus Natural Earth mit Koordinaten (Dezimalgrad, WGS 84).
+      Einwohner: für deutsche Städte die amtliche Zahl der Stadt selbst (31.12.2025, <code>data/populations.json</code>),
+      sonst Natural Earth (meist der ganze Ballungsraum).
+    </p>
+
+    <form id="filters" class="options">
+      <label><span data-i18n="search">Suche</span> <input type="search" name="query" placeholder="z. B. Venedig" data-i18n-placeholder="searchPlaceholder"></label>
+      <label><span data-i18n="status">Status</span> <select name="status"></select></label>
+      <label><span data-i18n="region">Gebiet</span> <select name="continent"></select></label>
+      <span id="count" class="hint"></span>
+    </form>
+    <p id="message" class="feedback" aria-live="polite"></p>
+
+    <div class="table-wrap">
+      <table class="city-table">
+        <thead>
+          <tr>
+            <th data-i18n="city">Stadt</th><th data-i18n="country">Land</th><th class="number" data-i18n="population">Einwohner</th>
+            <th class="number" data-i18n="latitude">Breite (lat)</th><th class="number" data-i18n="longitude">Länge (lon)</th>
+            <th data-i18n="status">Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script type="module">
+  import { startCityList } from "./assets/js/city-list.js";
+  startCityList({ admin: false }); // view only, whatever the server (editing: admin.html)
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Geo-Quiz</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/js/theme.js"></script>
+</head>
+<body>
+<!-- German text; data-i18n marks what i18n.js replaces in English -->
+<main>
+  <section data-screen="start" class="panel">
+    <h1>Geo-Quiz <span id="device-badge" class="device-badge" hidden>📱</span></h1>
+    <form id="settings">
+      <label class="map-choice"><span data-i18n="mapLabel">Karte</span> <select name="map"></select></label>
+      <fieldset class="modes">
+        <legend data-i18n="modesLegend">Was möchtest du spielen?</legend>
+        <label class="mode">
+          <input type="radio" name="mode" value="outline" checked>
+          <span data-i18n="modeOutline"><strong>Umriss erkennen</strong> <span data-term="whichOne">Welches Land</span> hat diese Form?</span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="map">
+          <span data-i18n="modeMap"><strong>Auf der Karte finden</strong> Wo liegt <span data-term="thisOne">dieses Land</span>?</span>
+        </label>
+        <label class="mode">
+          <input type="radio" name="mode" value="capitals">
+          <span data-i18n="modeCapitals"><strong><span data-term="capitals">Hauptstädte</span> eintippen</strong> Wie heißt die <span data-term="capital">Hauptstadt</span> <span data-term="ofThisOne">dieses Landes</span>?</span>
+        </label>
+        <label class="mode cities-only">
+          <input type="radio" name="mode" value="cities">
+          <span data-i18n="modeCities"><strong>Städte finden</strong> Wo liegt diese Stadt?</span>
+        </label>
+      </fieldset>
+
+      <div class="options">
+        <label class="map-only"><span data-i18n="target">Gesucht</span>
+          <select name="target">
+            <option id="target-country" value="country" selected>Land</option>
+            <option id="target-capital" value="capital">Hauptstadt → Land</option>
+            <option id="target-city" value="city">Bekannte Stadt → Land (schwerer)</option>
+          </select>
+        </label>
+        <label class="world-only"><span data-i18n="region">Gebiet</span> <select name="continent"></select></label>
+        <label class="cities-mode-only"><span data-i18n="cityHelp">Hilfe</span>
+          <select name="cityHelp">
+            <option value="dots" selected data-i18n="helpDots">Alle Städte als Punkte</option>
+            <option value="pin" data-i18n="helpPin">Leere Karte: Pin setzen, Entfernung zählt</option>
+            <option value="grid" data-i18n="helpGrid">Gitterraster: richtige Zelle treffen</option>
+          </select>
+        </label>
+        <label class="pin-only"><span data-i18n="pinScoring">Wertung</span>
+          <select name="pinScoring">
+            <option value="hits" selected data-i18n="scoreHits">Treffer (bis 25 km) zählen</option>
+            <option value="distance" data-i18n="scoreDistance">Entfernungen zusammenzählen (Schnitt pro Stadt)</option>
+          </select>
+        </label>
+        <label class="grid-only"><span data-i18n="grid">Raster</span>
+          <select name="gridColumns">
+            <option value="4" data-i18n="grid4">Grob (4 Spalten)</option>
+            <option value="6" selected data-i18n="grid6">Mittel (6 Spalten)</option>
+            <option value="9" data-i18n="grid9">Fein (9 Spalten)</option>
+            <option value="13" data-i18n="grid13">Sehr fein (13 Spalten)</option>
+          </select>
+        </label>
+        <label class="check cities-mode-only"><input type="checkbox" name="keepCities"> <span data-i18n="keepCities">Abgefragte Städte bleiben als Punkt auf der Karte</span></label>
+        <label class="check cities-mode-only"><input type="checkbox" name="hideBorders"> <span data-i18n="hideBorders"><span data-term="many">Länder</span>grenzen ausblenden (extra schwer)</span></label>
+        <label><span data-i18n="rounds">Fragen</span>
+          <select name="rounds">
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="1000" data-i18n="roundsAll">alle</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" name="allowSkip"> <span data-i18n="allowSkip">Überspringen erlaubt (die Frage kommt am Ende nochmal)</span></label>
+        <label class="check world-only"><input type="checkbox" name="skipSmall" checked> <span data-i18n="skipSmall">Kleinstaaten weglassen</span></label>
+        <label class="check outline-only"><input type="checkbox" name="showSize"> <span data-i18n="showSize">Größe der <span data-term="many">Länder</span> andeuten (leichter)</span></label>
+        <label class="check outline-only"><input type="checkbox" name="typeAnswer"> <span data-i18n="typeAnswer">Namen eintippen statt auswählen</span></label>
+        <label class="check outline-only"><input type="checkbox" name="hideMap"> <span data-i18n="hideMap">Karte erst nach der Antwort zeigen (schwerer)</span></label>
+        <label class="check map-only"><input type="checkbox" name="keepFound" checked> <span data-i18n="keepFound">Gefundene <span data-term="many">Länder</span> bleiben markiert</span></label>
+      </div>
+      <p id="pool-count" class="hint" data-i18n="loadingMap">Lade Karte …</p>
+      <button type="submit" class="primary" data-i18n="play">Los geht’s</button>
+    </form>
+    <p class="hint" data-i18n="pageLinks"><a href="outlines.html">Alle Umrisse ansehen</a> · <a href="outlines.html?map=germany">der Bundesländer</a> · <a href="outlines.html?map=usa">der US-Staaten</a> · <a href="cities.html">Alle Städte ansehen</a></p>
+  </section>
+
+  <section data-screen="quiz" id="quiz" hidden></section>
+
+  <section data-screen="result" class="panel" hidden>
+    <h1 data-i18n="done">Geschafft!</h1>
+    <p id="result-text" class="result"></p>
+    <p id="result-summary"></p>
+    <div class="buttons">
+      <button type="button" id="again" class="primary" data-i18n="again">Nochmal</button>
+      <button type="button" id="menu" data-i18n="menu">Zum Menü</button>
+    </div>
+  </section>
+</main>
+
+<template id="quiz-template">
+  <div class="panel quiz">
+    <div class="quiz-top">
+      <header class="quiz-head">
+        <span data-part="progress"></span>
+        <span class="quiz-actions">
+          <button type="button" data-part="skip" class="small" hidden data-i18n="skip">Überspringen</button>
+          <button type="button" data-part="quit" class="small" data-i18n="quit">Beenden</button>
+        </span>
+      </header>
+      <h2 data-part="prompt"></h2>
+    </div>
+    <div data-part="stage" class="stage"></div>
+    <!-- on touch devices floating over the bottom of a full-screen map (style.css) -->
+    <div class="quiz-bottom">
+      <div data-part="choices" class="choices"></div>
+      <p data-part="feedback" class="feedback" aria-live="polite"></p>
+      <button type="button" data-part="confirm" class="primary" hidden data-i18n="confirm">Bestätigen</button>
+      <button type="button" data-part="next" class="primary" hidden data-i18n="next">Weiter</button>
+    </div>
+  </div>
+</template>
+
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
