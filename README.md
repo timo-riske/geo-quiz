@@ -121,7 +121,11 @@ Third variant: a grid (rows A, B, …, columns 1, 2, …; 4 to 13 columns, `grid
 counts in each cell it touches. The cities of a grid game are spread over the cells: at most 2 per cell (the cell
 the city lies in), or, if that gives too few questions for the number chosen, the smallest limit that does
 (`CITIES_PER_CELL` in `game.js`, `pickSpreadQuestions` in `data.js`). The pin mode spreads its cities the same
-way over an invisible 9-column grid (`PIN_SPREAD_COLUMNS`). Offered for maps with
+way over an invisible 9-column grid (`SPREAD_COLUMNS`).
+Raster "Variabel": the player picks the grid for each city with buttons below the question (the last choice stays,
+the first is "Mittel"); a right answer gives 2, 3, 4 or 6 points for the coarse to very fine grid (`GRID_POINTS` in
+`city-mode.js`), and the result shows the right answers and the points. Its cities are spread like the pin mode's.
+Offered for maps with
 `findCities` in `MAPS` (data.js).
 
 ## Web app

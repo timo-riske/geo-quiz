@@ -104,6 +104,10 @@ button.primary { background: var(--accent); color: #fff; }
 button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 button.small { padding: 4px 12px; font-size: 0.85rem; }
 button:disabled { cursor: default; }
+/* variable grid of the city mode: one button per grid, the chosen one filled */
+.grid-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.grid-picker button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.grid-picker button:disabled { opacity: 0.6; }
 .buttons { display: flex; gap: 12px; }
 
 /* ---------- Start screen ---------- */

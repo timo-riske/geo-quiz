@@ -192,9 +192,15 @@ export function createWorldMap(
       const [x, y, width, height] = grid.rect(cell);
       Object.entries({ x, y, width, height }).forEach(([name, value]) => hoveredCell.setAttribute(name, value));
     },
-    /** Grid lines with row / column names (see grid.js), kept for the whole game. */
+    /**
+     * Grid lines with row / column names (see grid.js), kept for the whole game;
+     * replaces a grid shown before (the variable grid of the city mode), in the same layer.
+     */
     showGrid(grid) {
-      svg.append(createGridLines(grid));
+      const lines = createGridLines(grid);
+      const old = svg.querySelector(".grid");
+      if (old) old.replaceWith(lines);
+      else svg.append(lines);
     },
     /** Keeps a dot for a city that was asked for the whole game (see createKeptCity), below the names. */
     keepCity(city, className) {

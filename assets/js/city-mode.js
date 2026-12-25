@@ -13,6 +13,9 @@ const PIN_HIT_KM = 25;
 // "grid": a city this close to a cell border counts in both cells (share of the cell size, at least … km)
 const GRID_TOLERANCE_SHARE = 0.05;
 const GRID_TOLERANCE_MIN_KM = 3;
+// "grid" with gridColumns "variable": the grids to choose from (columns) and the points for a right answer
+const GRID_POINTS = { 4: 2, 6: 3, 9: 4, 13: 6 };
+const FIRST_VARIABLE_GRID = 6;
 
 function distance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -30,6 +33,8 @@ function formatKm(km) {
  *   `settings.pinScoring` "hits": a pin up to PIN_HIT_KM away is a hit and counts as right answer;
  *   "distance": the km are added up instead, the result is the average per city.
  * `settings.cityHelp` "grid": the map has a grid (`settings.gridColumns` wide), tap the cell of the city.
+ *   With `settings.gridColumns` "variable" the player picks the grid for each city (buttons below the question,
+ *   the last choice stays); a right answer gives GRID_POINTS for that grid, shown next to the right answers.
  * On touch devices (pin and dots) a tap only chooses: the pin can be moved (tap elsewhere or drag it),
  * another dot can be tapped, and it counts when "Bestätigen" is pressed (a finger is less precise than a mouse).
  * `settings.hideBorders`: the borders between the states are not drawn (extra hard).
@@ -57,12 +62,55 @@ export function createCityMode(data, settings, screen) {
   const distances = [];
   const countKm = withPin && settings.pinScoring === "distance";
   const totalKm = () => distances.reduce((sum, d) => sum + d, 0);
-  const grid = settings.cityHelp === "grid" ? createGrid(data.views[WHOLE_MAP], settings.gridColumns) : null;
-  if (grid) map.showGrid(grid);
+  const variableGrid = settings.cityHelp === "grid" && settings.gridColumns === "variable";
+  let grid = null;
+  let gridTolerance = 0;
+  let points = 0; // variable grid
+  let rightAnswers = 0;
+  let answered = 0;
+
+  function useGrid(columns) {
+    grid = createGrid(data.views[WHOLE_MAP], columns);
+    gridTolerance = Math.max(
+      GRID_TOLERANCE_SHARE * Math.min(grid.cellWidth, grid.cellHeight), GRID_TOLERANCE_MIN_KM / data.kmPerUnit,
+    );
+    map.showGrid(grid);
+    map.hoverCell(grid, null);
+  }
+
+  if (settings.cityHelp === "grid") useGrid(variableGrid ? FIRST_VARIABLE_GRID : settings.gridColumns);
   else if (!withPin) map.showCityDots(cities);
-  const gridTolerance = grid
-    ? Math.max(GRID_TOLERANCE_SHARE * Math.min(grid.cellWidth, grid.cellHeight), GRID_TOLERANCE_MIN_KM / data.kmPerUnit)
-    : 0;
+  const gridPicker = variableGrid ? createGridPicker() : null;
+
+  /** One button per grid ("Grob · 2 P."), below the question; usable until the city is answered. */
+  function createGridPicker() {
+    const element = document.createElement("div");
+    element.className = "grid-picker";
+    element.setAttribute("role", "group");
+    element.setAttribute("aria-label", t.gridPickerLabel);
+    const buttons = Object.entries(GRID_POINTS).map(([columns, worth]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "small";
+      button.textContent = t.gridChoice(t.gridSizes[columns], worth);
+      button.addEventListener("click", () => {
+        useGrid(Number(columns));
+        showPressed();
+      });
+      return button;
+    });
+    const showPressed = () => buttons.forEach((button, index) => {
+      button.setAttribute("aria-pressed", String(Object.keys(GRID_POINTS)[index] === String(grid.columns)));
+    });
+    showPressed();
+    element.append(...buttons);
+    screen.parts.prompt.after(element);
+    return {
+      enable(on) {
+        for (const button of buttons) button.disabled = !on;
+      },
+    };
+  }
 
   function nearestCity(point) {
     const open = cities.filter((city) => !asked.has(city));
@@ -105,8 +153,11 @@ export function createCityMode(data, settings, screen) {
     const where = rightCells.length > 1
       ? t.onCellBorder(cellNames(grid, rightCells))
       : t.inCell(grid.name(rightCells[0]));
+    const gained = variableGrid && correct ? GRID_POINTS[grid.columns] : 0;
+    points += gained;
     screen.showFeedback(
-      correct ? t.cellRight(city.name, where) : t.cellWrong(city.name, where, grid.name(chosen)),
+      (correct ? t.cellRight(city.name, where) : t.cellWrong(city.name, where, grid.name(chosen)))
+        + (gained ? ` ${t.pointsGained(gained)}` : ""),
       correct,
     );
     return correct;
@@ -152,6 +203,7 @@ export function createCityMode(data, settings, screen) {
 
   function ask({ city }) {
     screen.setPrompt(t.whereIs(city.name));
+    gridPicker?.enable(true);
     if (withPin) {
       screen.clearFeedback();
       map.clearMarks();
@@ -163,6 +215,9 @@ export function createCityMode(data, settings, screen) {
         const correct = answerWith(city, point);
         if (correct === null) return; // click far away from every dot: try again
         answer = null;
+        gridPicker?.enable(false);
+        answered++;
+        if (correct) rightAnswers++;
         if (settings.keepCities) {
           map.keepCity(city, correct ? "correct-city" : "wrong-city");
           asked.add(city);
@@ -202,5 +257,13 @@ export function createCityMode(data, settings, screen) {
     endDraft();
   }
 
-  return { ask, afterAnswer, summary, skip, ...kmScoring };
+  // variable grid: points next to the right answers (see game.js)
+  const pointScoring = variableGrid
+    ? {
+        scoreText: () => t.pointsScore(rightAnswers, points),
+        headline: () => t.pointsHeadline(rightAnswers, answered, points),
+      }
+    : {};
+
+  return { ask, afterAnswer, summary, skip, ...kmScoring, ...pointScoring };
 }

@@ -59,7 +59,8 @@ function readSettings() {
     minPopulation: MIN_POPULATION_STEPS[Number(values.get("minPopulation"))],
     thinOut: values.has("thinOut"),
     allowSkip: values.has("allowSkip"),
-    gridColumns: Number(values.get("gridColumns")),
+    // "variable": the player picks the grid for each city (city-mode.js)
+    gridColumns: values.get("gridColumns") === "variable" ? "variable" : Number(values.get("gridColumns")),
     pinScoring: values.get("pinScoring"),
   };
 }

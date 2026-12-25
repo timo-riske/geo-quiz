@@ -82,6 +82,12 @@ const STRINGS = {
     kmAverage: (km, hitKm) => `Im Schnitt ${km} daneben (Treffer: bis ${hitKm} km).`,
     kmScore: (km) => `im Schnitt ${km} daneben`,
     kmHeadline: (km) => `Im Schnitt ${km} daneben pro Stadt`,
+    gridPickerLabel: "Raster für diese Stadt",
+    gridSizes: { 4: "Grob", 6: "Mittel", 9: "Fein", 13: "Sehr fein" },
+    gridChoice: (size, points) => `${size} · ${points} P.`,
+    pointsGained: (points) => `+${points} Punkte`,
+    pointsScore: (right, points) => `${right} richtig · ${points} ${points === 1 ? "Punkt" : "Punkte"}`,
+    pointsHeadline: (right, total, points) => `${right} von ${total} richtig · ${points} ${points === 1 ? "Punkt" : "Punkte"}`,
     // cities.html, admin.html
     statusFilters: {
       all: "Alle", quiz: "Im Quiz", none: "Nicht im Quiz", capital: "Hauptstädte",
@@ -160,6 +166,12 @@ const STRINGS = {
     kmAverage: (km, hitKm) => `On average ${km} off (hit: up to ${hitKm} km).`,
     kmScore: (km) => `${km} off on average`,
     kmHeadline: (km) => `On average ${km} off per city`,
+    gridPickerLabel: "Grid for this city",
+    gridSizes: { 4: "Coarse", 6: "Medium", 9: "Fine", 13: "Very fine" },
+    gridChoice: (size, points) => `${size} · ${points} pts`,
+    pointsGained: (points) => `+${points} points`,
+    pointsScore: (right, points) => `${right} right · ${points} ${points === 1 ? "point" : "points"}`,
+    pointsHeadline: (right, total, points) => `${right} of ${total} right · ${points} ${points === 1 ? "point" : "points"}`,
     statusFilters: {
       all: "All", quiz: "In the quiz", none: "Not in the quiz", capital: "Capitals",
       known: "Well-known cities", extra: "Own additions", excluded: "Excluded",
@@ -205,6 +217,7 @@ const PAGE_EN = {
   grid6: "Medium (6 columns)",
   grid9: "Fine (9 columns)",
   grid13: "Very fine (13 columns)",
+  gridVariable: "Variable: choose for each city (2–6 points)",
   minPopulation: "Cities from",
   thinOut: "Thin out North Rhine-Westphalia (leave out smaller cities close to larger ones)",
   keepCities: "Cities asked stay on the map as dots",
