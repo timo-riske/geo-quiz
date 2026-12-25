@@ -49,6 +49,13 @@ py tools/geo_quiz_server.py
 Then open http://localhost:8009/ (`start_server.bat` opens PowerShell with the command in the clipboard; opening the file directly does not work, the data is fetched).
 It is reachable from other devices in the network too (phones, tablets). `py -m http.server` works as well.
 
+## GitHub Pages
+
+`.github/workflows/pages.yml` publishes the quiz on every push to `main` (or by hand under Actions):
+only `index.html`, `outlines.html`, `cities.html` and `assets/`. Not published: `admin.html`, `tools/`, `data/`.
+On the hosted `cities.html` the admin API is missing, so it stays view only.
+Pages must be set to "Source: GitHub Actions" in the repository settings.
+
 ## Data
 
 `assets/data/countries.json`, `assets/data/germany.json`, `assets/data/usa.json` and `assets/data/places.json` are generated from Natural Earth
