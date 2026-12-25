@@ -30,6 +30,14 @@ jobs:
           cp index.html outlines.html cities.html _site/
           cp -r assets _site/
           touch _site/.nojekyll
+      # GitHub Pages lets browsers cache files for 10 minutes; without a version in the URLs a browser can mix
+      # new and cached old modules after a deploy (e.g. a new city-mode.js with an old main.js), which breaks the app
+      - name: Add the commit to the script and style URLs
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i -E "s#((src|href)=\"assets/[^\"?]+\.(js|css))\"#\1?v=$v\"#g; s#(from \"\./[^\"?]+\.js)\"#\1?v=$v\"#g" \
+            _site/*.html _site/assets/js/*.js
+          grep -c "?v=$v" _site/*.html _site/assets/js/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
