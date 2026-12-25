@@ -31,6 +31,8 @@ export const WHOLE_MAP = "World";
  * (whichOne / thisOne / ofThisOne for the grammatical gender: "Welches Land", "Welcher Bundesstaat"),
  * `label` and `terms` in the language of the page (see i18n.js).
  * `findCities`: the mode "Städte finden" is offered (needs kmPerUnit in the data, see tools/states.py).
+ * `thinOut`: what the option "ausdünnen" of "Städte finden" does: in `states`, a city under `below` people
+ *   is left out if it lies less than `km` from a larger city that stays (see thinOut()).
  * `sizeCurve` adjusts the "show size" option to the areas on the map (see outline-size.js).
  */
 export const MAPS = {
@@ -87,6 +89,8 @@ export const MAPS = {
     }),
     sizeCurve: { center: 3.9, steepness: 0.35 },
     findCities: true,
+    // NRW is full of cities 10 km apart (Ruhr area, around Cologne); the large ones always stay
+    thinOut: { states: ["DE-NW"], below: 100000, km: 15 },
   },
   usa: {
     label: pick({ de: "USA (Bundesstaaten)", en: "USA (states)" }),
@@ -119,6 +123,9 @@ export const MAPS = {
 
 // Countries below this area (km²) count as small states
 const SMALL_STATE_AREA = 10000;
+
+// Steps of the slider "Städte ab" (people) in "Städte finden"; 0 = all cities
+export const MIN_POPULATION_STEPS = [0, 50000, 75000, 100000, 150000, 200000, 300000, 500000];
 
 async function fetchJson(url) {
   // "no-cache": the local server rebuilds the data while the app is open
@@ -192,9 +199,28 @@ export function questionPool(data, settings) {
   const asked = {
     capital: () => cities.filter((city) => city.capital),
     city: () => citiesOrCapitals(cities),
-    allCities: () => cities,
+    allCities: () => thinOut(data, settings, cities.filter((city) => (city.population ?? Infinity) >= settings.minPopulation)),
   }[target]();
   return asked.map((city) => ({ country: byId.get(city.country), city }));
+}
+
+/**
+ * With the option "ausdünnen": the cities of a crowded map region (MAPS[…].thinOut), largest first;
+ * a smaller city is left out if a city already kept lies closer than `km`. Always the same choice.
+ * Runs after the size filter, so a city left out by the slider does not push others out.
+ */
+function thinOut(data, settings, cities) {
+  const rule = MAPS[settings.map].thinOut;
+  if (!settings.thinOut || !rule) return cities;
+  const kept = [];
+  const bySize = [...cities].sort((a, b) => (b.population ?? Infinity) - (a.population ?? Infinity));
+  for (const city of bySize) {
+    const crowded = rule.states.includes(city.country) && city.population < rule.below
+      && kept.some((other) => Math.hypot(other.x - city.x, other.y - city.y) * data.kmPerUnit < rule.km);
+    if (!crowded) kept.push(city);
+  }
+  const keep = new Set(kept);
+  return cities.filter((city) => keep.has(city));
 }
 
 /**
@@ -221,6 +247,32 @@ export function pickQuestions(pool, count, onePerCountry = true) {
       return true;
     })
     .slice(0, count);
+}
+
+/**
+ * Like pickQuestions for "Städte finden" (every city may come up), but with few cities per group
+ * (`groupOf(city)`, e.g. the grid cell): at most `startLimit` per group, or the smallest limit above it
+ * that still gives `count` questions. Random within these limits.
+ */
+export function pickSpreadQuestions(pool, count, groupOf, startLimit) {
+  const wanted = Math.min(count, pool.length);
+  const sizes = new Map();
+  for (const { city } of pool) sizes.set(groupOf(city), (sizes.get(groupOf(city)) ?? 0) + 1);
+  // terminates: with the size of the largest group as limit, every city fits
+  let limit = startLimit;
+  const fits = () => [...sizes.values()].reduce((sum, size) => sum + Math.min(size, limit), 0) >= wanted;
+  while (!fits()) limit++;
+
+  const taken = new Map();
+  const picked = [];
+  for (const question of shuffle(pool)) {
+    const group = groupOf(question.city);
+    if ((taken.get(group) ?? 0) >= limit) continue;
+    taken.set(group, (taken.get(group) ?? 0) + 1);
+    picked.push(question);
+    if (picked.length === wanted) break;
+  }
+  return picked;
 }
 
 /** Number of countries the questions are spread over (= most questions per game). */

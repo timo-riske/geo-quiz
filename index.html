@@ -65,13 +65,17 @@
             <option value="13" data-i18n="grid13">Sehr fein (13 Spalten)</option>
           </select>
         </label>
+        <label class="cities-mode-only"><span data-i18n="minPopulation">Städte ab</span>
+          <input type="range" name="minPopulation" min="0" max="7" step="1" value="0">
+          <output id="min-population-text"></output>
+        </label>
+        <label class="check cities-mode-only"><input type="checkbox" name="thinOut"> <span data-i18n="thinOut">NRW ausdünnen (kleinere Städte nah an größeren weglassen)</span></label>
         <label class="check cities-mode-only"><input type="checkbox" name="keepCities"> <span data-i18n="keepCities">Abgefragte Städte bleiben als Punkt auf der Karte</span></label>
         <label class="check cities-mode-only"><input type="checkbox" name="hideBorders"> <span data-i18n="hideBorders"><span data-term="many">Länder</span>grenzen ausblenden (extra schwer)</span></label>
         <label><span data-i18n="rounds">Fragen</span>
           <select name="rounds">
+            <!-- every multiple of 10 up to the number of questions possible, then "alle" (main.js: fillRounds) -->
             <option value="10" selected>10</option>
-            <option value="20">20</option>
-            <option value="1000" data-i18n="roundsAll">alle</option>
           </select>
         </label>
         <label class="check"><input type="checkbox" name="allowSkip"> <span data-i18n="allowSkip">Überspringen erlaubt (die Frage kommt am Ende nochmal)</span></label>

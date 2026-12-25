@@ -4,6 +4,8 @@ The states play the part of the countries, so the app needs no special cases.
 Neighbouring countries are drawn around them, but cannot be clicked.
 """
 import config
+import extra_cities
+import populations
 from cities import CountryLocator, city_record, largest_per_country
 from geo.geometry import bbox, bboxes_overlap, feature_polygons, polygons_bbox
 from lakes import lakes_in, large_lakes
@@ -85,11 +87,18 @@ def _capitals(places, maker):
     return capitals
 
 
+def _state_only_cities(country):
+    """Own cities of the country marked "worldMap": false (data/extra_cities.json), like world map cities."""
+    return [{"name": e["name"], "country": country, "capital": False, "lon": e["lon"], "lat": e["lat"]}
+            for e in extra_cities.load()["custom"]
+            if e["country"] == country and not e.get("worldMap", True)]
+
+
 def _other_cities(world_cities, places, country, taken_names, maker, state_names):
     """The quiz cities of the country (incl. own additions), and for every state that has
     none of them its largest city. Cities named like their state (New York) are left out."""
     records, names = [], set(taken_names)
-    for city in world_cities:
+    for city in world_cities + _state_only_cities(country):
         if city["country"] == country and not city["capital"] and city["name"] not in names:
             record = maker.make(city["name"], False, city["lon"], city["lat"], name_en=city.get("nameEn"))
             if record and record["name"] != state_names[record["country"]]:
@@ -145,5 +154,15 @@ def build_state_map(country, map_config, sources, world_cities):
         # drawn on top of the states, which reach into the lakes
         "lakes": projections.main.shape(lakes)["d"],
         "countries": neighbours + state_records,
-        "cities": sorted(capitals + others, key=lambda c: c["name"]),
+        "cities": sorted(_with_populations(capitals + others, country), key=lambda c: c["name"]),
     }
+
+
+def _with_populations(cities, country):
+    """Adds "population" from data/populations.json where listed (for the size filter of "Städte finden")."""
+    official = populations.load()
+    for city in cities:
+        population = official.get((country, city["name"]))
+        if population:
+            city["population"] = population
+    return cities

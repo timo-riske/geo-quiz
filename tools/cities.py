@@ -75,7 +75,8 @@ def city_records(place_features, country_features, quiz_ids):
     Capitals belong to the country given in the place data (Nicosia lies on the
     border to Northern Cyprus). Other cities belong to the country whose shape
     contains them; coastal cities just outside the simplified coastline fall
-    back to the place data. Own additions (data/extra_cities.json) are always included.
+    back to the place data. Own additions (data/extra_cities.json) are always included,
+    except custom cities marked "worldMap": false (only on the map of their country's states).
     """
     locator = CountryLocator(country_features)
     extra = extra_cities.load()
@@ -109,7 +110,8 @@ def city_records(place_features, country_features, quiz_ids):
     for key in sorted(extra_keys):
         print(f"WARNING: extra city {key} not found (or is a capital / not in a quiz country); "
               f"look it up with  py tools/find_city.py <name>")
-    extras += [city_record(e["name"], e["country"], False, e["lon"], e["lat"]) for e in extra["custom"]]
+    extras += [city_record(e["name"], e["country"], False, e["lon"], e["lat"]) for e in extra["custom"]
+               if e.get("worldMap", True)]
     records = capitals + extras
     _warn_duplicate_names(records)
 

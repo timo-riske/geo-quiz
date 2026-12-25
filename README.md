@@ -14,6 +14,7 @@ Prototype of a geography quiz on three maps (world, German states, US states) wi
   spelling mistakes are forgiven (`matchName` in name-matcher.js), shared capitals via `CITY_ALIASES` (config).
 - **Städte finden** (Germany) – a city is named, find it: tap its dot, set a pin or tap its grid cell. With a pin
   either a pin up to 25 km away is a hit, or the km are added up and the result is the average per city. Cities asked can stay on the map as green or red dots.
+  A slider limits the cities to a minimum population, and NRW can be thinned out (see "Finding cities" below).
   On touch devices a tap only places the pin or chooses the dot; the pin can be moved (tap again or drag it),
   another dot can be tapped, and it counts when "Bestätigen" is pressed. A 📱 next to the title shows that
   a touch device was detected.
@@ -75,9 +76,13 @@ The source files are downloaded to `data/raw/` on the first run.
   country shapes, so it matches what can be clicked. In the game a country without such a city is asked
   with its capital, and every country comes up at most once per game.
 - `data/populations.json` – official populations (German cities, 31.12.2025) shown in `cities.html` instead of
-  Natural Earth's POP_MAX, which counts the whole metro area; display only (`tools/populations.py`)
+  Natural Earth's POP_MAX, which counts the whole metro area, and stored as `population` with the cities of
+  `germany.json` for the size slider (`tools/populations.py`)
 - `data/extra_cities.json` – own additions to the well-known cities (edited in `admin.html` or by hand,
-  see `tools/extra_cities.py`)
+  see `tools/extra_cities.py`). Custom cities with `"worldMap": false` are only on the German map, not on
+  the world map: the German cities of 50,000–100,000 people (from de.wikipedia "Liste der Groß- und
+  Mittelstädte in Deutschland", coordinates from the city articles), so "Bekannte Stadt → Land" on the world map
+  does not mostly ask for small German towns
 - `tools/geo_quiz_server.py` – serves the quiz (without caching, so rebuilt data shows up on reload)
 - `tools/geo_quiz_admin_server.py` – admin server (localhost only): serves `admin.html` and saves its changes, then rebuilds the data
 - `tools/find_city.py` – looks up a city on the command line (`py tools/find_city.py Venedig`)
@@ -104,13 +109,18 @@ The source files are downloaded to `data/raw/` on the first run.
 
 ## Finding cities (Germany)
 
-The mode "Städte finden" asks for a city of the German map (all 80 cities). Either all cities are shown as
+The mode "Städte finden" asks for a city of the German map: every city with 50,000+ people, plus a few smaller ones
+(198 cities). The slider "Städte ab" leaves out cities below a population (`MIN_POPULATION_STEPS` in `data.js`).
+"NRW ausdünnen" then leaves out every NRW city under 100,000 that lies less than 15 km from a larger city that stays
+(largest first, always the same choice; `thinOut` in `MAPS.germany`): 49 instead of 77 NRW cities. Either all cities are shown as
 dots and the right one has to be tapped, or the map is blank and a pin is set; the distance is measured on the
 map (`kmPerUnit` in `germany.json`: the projection is in km and true to length across Germany within 0.1 km).
 A pin up to 25 km away counts as a hit, the result shows the average distance.
 The borders between the states can be hidden (extra hard).
 Third variant: a grid (rows A, B, …, columns 1, 2, …; 4 to 13 columns, `grid.js`), the cell of the city has to be tapped. A city close to a border (5 % of the cell size, at least 3 km)
-counts in each cell it touches. Offered for maps with
+counts in each cell it touches. The cities of a grid game are spread over the cells: at most 2 per cell (the cell
+the city lies in), or, if that gives too few questions for the number chosen, the smallest limit that does
+(`CITIES_PER_CELL` in `game.js`, `pickSpreadQuestions` in `data.js`). Offered for maps with
 `findCities` in `MAPS` (data.js).
 
 ## Web app

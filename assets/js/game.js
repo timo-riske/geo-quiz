@@ -2,7 +2,8 @@ import { createCapitalMode } from "./capital-mode.js";
 import { createCityMode } from "./city-mode.js";
 import { createMapMode } from "./map-mode.js";
 import { createOutlineMode } from "./outline-mode.js";
-import { pickQuestions, questionPool, questionTarget } from "./data.js";
+import { WHOLE_MAP, pickQuestions, pickSpreadQuestions, questionPool, questionTarget } from "./data.js";
+import { createGrid } from "./grid.js";
 import { t } from "./i18n.js";
 import { createQuizScreen } from "./quiz-screen.js";
 
@@ -14,6 +15,21 @@ const MODES = {
 };
 
 const SKIPPED = Symbol("skipped");
+
+// "Städte finden" with the grid: at most this many cities per cell (the cell a city lies in), if the
+// number of questions allows it; otherwise the smallest number above it that does
+const CITIES_PER_CELL = 2;
+
+/** The questions of one game. */
+function pickGameQuestions(data, settings) {
+  const pool = questionPool(data, settings);
+  if (settings.mode === "cities" && settings.cityHelp === "grid") {
+    // the same grid as the city mode draws (city-mode.js)
+    const grid = createGrid(data.views[WHOLE_MAP], settings.gridColumns);
+    return pickSpreadQuestions(pool, settings.rounds, (city) => grid.name(grid.cellAt(city)), CITIES_PER_CELL);
+  }
+  return pickQuestions(pool, settings.rounds, questionTarget(settings) !== "allCities");
+}
 
 /**
  * Asks a question and resolves with whether it was answered correctly,
@@ -35,8 +51,7 @@ async function answerOrSkip(mode, screen, question, canSkip) {
  * With `settings.allowSkip` a question can be skipped; it goes to the end of the queue.
  */
 export async function runGame(data, settings, container, template, onQuit) {
-  const onePerCountry = questionTarget(settings) !== "allCities";
-  const queue = pickQuestions(questionPool(data, settings), settings.rounds, onePerCountry);
+  const queue = pickGameQuestions(data, settings);
   const total = queue.length;
   const screen = createQuizScreen(container, template);
   screen.onQuit(onQuit);

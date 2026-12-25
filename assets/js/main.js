@@ -1,4 +1,6 @@
-import { CONTINENTS, MAPS, WHOLE_MAP, countryCount, loadData, questionPool, questionTarget } from "./data.js";
+import {
+  CONTINENTS, MAPS, MIN_POPULATION_STEPS, WHOLE_MAP, countryCount, loadData, questionPool, questionTarget,
+} from "./data.js";
 import { touchChecks, usesTouch } from "./device.js";
 import { runGame } from "./game.js";
 import { capitalize, t } from "./i18n.js";
@@ -10,6 +12,7 @@ const quizTemplate = document.getElementById("quiz-template");
 const resultText = document.getElementById("result-text");
 const resultSummary = document.getElementById("result-summary");
 const poolCount = document.getElementById("pool-count");
+const minPopulationText = document.getElementById("min-population-text");
 
 // shows that a touch device was detected (pins then need "Bestätigen"); the tooltip says which check matched
 // touch devices get a full-screen map in the map modes (style.css: .touch)
@@ -43,7 +46,8 @@ function readSettings() {
     target: values.get("target"),
     // continents and small states only exist on the world map
     continent: map.continents ? values.get("continent") : WHOLE_MAP,
-    rounds: Number(values.get("rounds")),
+    // "all": as many as the pool allows
+    rounds: values.get("rounds") === "all" ? Infinity : Number(values.get("rounds")),
     skipSmall: map.continents && values.has("skipSmall"),
     keepFound: values.has("keepFound"),
     hideMap: values.has("hideMap"),
@@ -52,6 +56,8 @@ function readSettings() {
     cityHelp: values.get("cityHelp"),
     hideBorders: values.has("hideBorders"),
     keepCities: values.has("keepCities"),
+    minPopulation: MIN_POPULATION_STEPS[Number(values.get("minPopulation"))],
+    thinOut: values.has("thinOut"),
     allowSkip: values.has("allowSkip"),
     gridColumns: Number(values.get("gridColumns")),
     pinScoring: values.get("pinScoring"),
@@ -71,14 +77,33 @@ function applyTerms({ terms, continents, findCities }) {
   if (!findCities && form.elements.mode.value === "cities") form.elements.mode.value = "outline";
 }
 
-function countText(data, settings) {
+function countText(pool, settings) {
   const { terms } = MAPS[settings.map];
-  const pool = questionPool(data, settings);
   const target = questionTarget(settings);
   const words = { country: terms.many, capital: terms.capitals, city: t.cities, allCities: t.cities };
   // cities: one per country and game, so the number of countries limits the questions
   const spread = target === "city" ? t.citySpread(countryCount(pool), terms) : "";
   return t.poolCount(pool.length, words[target], spread);
+}
+
+/** Most questions a game can have: one per country (see pickQuestions), except when finding cities. */
+function maxRounds(pool, settings) {
+  return questionTarget(settings) === "allCities" ? pool.length : countryCount(pool);
+}
+
+// the number of questions the player chose last; shown again when the pool allows it
+let wantedRounds = "10";
+
+/**
+ * "Fragen": every multiple of 10 below `max`, then "alle (max)". Shows `wantedRounds` if it is offered,
+ * otherwise "alle" (a smaller pool than the number chosen).
+ */
+function fillRounds(max) {
+  const select = form.elements.rounds;
+  select.replaceChildren();
+  for (let count = 10; count < max; count += 10) select.append(new Option(String(count), String(count)));
+  select.append(new Option(t.roundsAll(max), "all"));
+  select.value = [...select.options].some((option) => option.value === wantedRounds) ? wantedRounds : "all";
 }
 
 async function play(data, settings) {
@@ -106,16 +131,22 @@ function start() {
   async function update() {
     applyTerms(MAPS[form.elements.map.value]); // may change the mode, so before reading the settings
     const settings = readSettings();
+    minPopulationText.textContent = t.minPopulation(settings.minPopulation);
     try {
       const data = await dataOf(settings);
-      if (settings.map === readSettings().map) poolCount.textContent = countText(data, settings);
+      if (settings.map !== readSettings().map) return; // another map was chosen meanwhile
+      const pool = questionPool(data, settings);
+      poolCount.textContent = countText(pool, settings);
+      fillRounds(maxRounds(pool, settings));
     } catch (error) {
       loaded.delete(settings.map);
       poolCount.textContent = t.loadError(error.message);
     }
   }
 
+  form.elements.rounds.addEventListener("change", () => { wantedRounds = form.elements.rounds.value; });
   form.addEventListener("change", update);
+  form.elements.minPopulation.addEventListener("input", update); // while the slider moves
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     lastSettings = readSettings();

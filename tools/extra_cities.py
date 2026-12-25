@@ -5,6 +5,8 @@ Edited in admin.html (served by  py tools/geo_quiz_admin_server.py) or by hand:
 - "custom": cities missing in Natural Earth, with German name, country code and
   coordinates in decimal degrees (WGS 84), e.g.
       {"name": "Heidelberg", "country": "DEU", "lon": 8.69, "lat": 49.41}
+  With "worldMap": false the city is only on the map of the country's states (germany.json), not on the
+  world map: the smaller German cities, so "Bekannte Stadt → Land" does not mostly ask for them.
 These cities are always in the quiz (not counted against KNOWN_CITIES_PER_COUNTRY).
 """
 import json

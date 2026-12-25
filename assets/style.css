@@ -125,6 +125,8 @@ button:disabled { cursor: default; }
 .options { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
 .options select, .map-choice select { font: inherit; margin-left: 6px; padding: 4px 8px; border-radius: 8px; }
 .check { display: flex; gap: 6px; align-items: center; }
+.options input[type="range"] { margin-left: 6px; vertical-align: middle; accent-color: var(--accent); }
+#min-population-text { display: inline-block; min-width: 10ch; margin-left: 6px; }
 /* options that only matter for one mode */
 #settings:not(:has(input[value="map"]:checked)) .map-only,
 #settings:not(:has(input[value="outline"]:checked)) .outline-only,
