@@ -120,7 +120,8 @@ The borders between the states can be hidden (extra hard).
 Third variant: a grid (rows A, B, …, columns 1, 2, …; 4 to 13 columns, `grid.js`), the cell of the city has to be tapped. A city close to a border (5 % of the cell size, at least 3 km)
 counts in each cell it touches. The cities of a grid game are spread over the cells: at most 2 per cell (the cell
 the city lies in), or, if that gives too few questions for the number chosen, the smallest limit that does
-(`CITIES_PER_CELL` in `game.js`, `pickSpreadQuestions` in `data.js`). Offered for maps with
+(`CITIES_PER_CELL` in `game.js`, `pickSpreadQuestions` in `data.js`). The pin mode spreads its cities the same
+way over an invisible 9-column grid (`PIN_SPREAD_COLUMNS`). Offered for maps with
 `findCities` in `MAPS` (data.js).
 
 ## Web app

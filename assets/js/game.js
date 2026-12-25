@@ -19,13 +19,16 @@ const SKIPPED = Symbol("skipped");
 // "Städte finden" with the grid: at most this many cities per cell (the cell a city lies in), if the
 // number of questions allows it; otherwise the smallest number above it that does
 const CITIES_PER_CELL = 2;
+// the pin mode spreads its cities the same way over an invisible grid this many columns wide
+const PIN_SPREAD_COLUMNS = 9;
 
 /** The questions of one game. */
 function pickGameQuestions(data, settings) {
   const pool = questionPool(data, settings);
-  if (settings.mode === "cities" && settings.cityHelp === "grid") {
-    // the same grid as the city mode draws (city-mode.js)
-    const grid = createGrid(data.views[WHOLE_MAP], settings.gridColumns);
+  if (settings.mode === "cities" && ["grid", "pin"].includes(settings.cityHelp)) {
+    // grid: the same grid as the city mode draws (city-mode.js)
+    const columns = settings.cityHelp === "grid" ? settings.gridColumns : PIN_SPREAD_COLUMNS;
+    const grid = createGrid(data.views[WHOLE_MAP], columns);
     return pickSpreadQuestions(pool, settings.rounds, (city) => grid.name(grid.cellAt(city)), CITIES_PER_CELL);
   }
   return pickQuestions(pool, settings.rounds, questionTarget(settings) !== "allCities");
