@@ -1,4 +1,7 @@
+import { usesTouch } from "./device.js";
 import { t } from "./i18n.js";
+
+const QUIT_CONFIRM_MS = 3000;
 
 /**
  * The quiz screen, built fresh from the <template> for every game,
@@ -40,6 +43,11 @@ export function createQuizScreen(container, template) {
     showHint(text) {
       parts.feedback.textContent = text;
       parts.feedback.className = "feedback hint";
+    },
+
+    /** True while the feedback line shows a right / wrong answer (not a hint, not empty). */
+    showsResult() {
+      return /is-(correct|wrong)/.test(parts.feedback.className);
     },
 
     clearFeedback() {
@@ -100,8 +108,23 @@ export function createQuizScreen(container, template) {
       };
     },
 
+    /** On touch devices "Beenden" needs a second tap within QUIT_CONFIRM_MS (no game lost by a slip). */
     onQuit(handler) {
-      parts.quit.addEventListener("click", handler, { once: true });
+      let armed = null; // timeout while "Wirklich beenden?" is shown
+      const label = parts.quit.textContent;
+      parts.quit.addEventListener("click", function quit() {
+        if (usesTouch() && !armed) {
+          parts.quit.textContent = t.quitConfirm;
+          armed = setTimeout(() => {
+            armed = null;
+            parts.quit.textContent = label;
+          }, QUIT_CONFIRM_MS);
+          return;
+        }
+        clearTimeout(armed);
+        parts.quit.removeEventListener("click", quit);
+        handler();
+      });
     },
   };
 }

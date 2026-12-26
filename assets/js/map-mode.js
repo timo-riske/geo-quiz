@@ -11,13 +11,17 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * Goes on by itself; the previous answer fades out while the next question is shown.
  * With `settings.keepFound`, correctly found countries stay marked and can no longer be clicked
  * (every country is asked at most once, so it is never the answer again).
+ * On touch devices a tap only chooses a country (another one can be tapped); it counts when
+ * "Bestätigen" is pressed, so a slip of the finger does not count as an answer.
  */
 export function createMapMode(data, settings, screen) {
   let answer = null;
+  const confirmTaps = usesTouch();
+  let draft = null; // { id, confirm } while a chosen country waits to be confirmed
   const map = createWorldMap(data, {
     view: settings.continent,
     selectable: countriesOf(data, settings.continent),
-    onSelect: (id) => answer?.(id),
+    onSelect: (id) => (draft ? chooseDraft(id) : answer?.(id)),
     zoomable: usesTouch(),
   });
   screen.parts.stage.classList.add("stage-map");
@@ -25,6 +29,30 @@ export function createMapMode(data, settings, screen) {
   // question text per target, with the words of the map (see MAPS in data.js)
   const prompt = t.mapPrompts[settings.target];
   const { terms } = MAPS[settings.map];
+
+  function chooseDraft(id) {
+    map.selectCountry(id);
+    draft.id = id;
+    draft.confirm.enable();
+  }
+
+  function endDraft() {
+    draft?.confirm.withdraw();
+    draft = null;
+    map.selectCountry(null);
+  }
+
+  function startDraft() {
+    const confirm = screen.offerConfirm(t.confirm);
+    draft = { id: null, confirm };
+    // the previous answer stays readable; the hint only on the first question
+    if (!screen.showsResult()) screen.showHint(t.countryHint);
+    confirm.clicked.then(() => {
+      const { id } = draft;
+      endDraft();
+      answer?.(id);
+    });
+  }
 
   function ask(question) {
     const { country, city } = question;
@@ -46,6 +74,7 @@ export function createMapMode(data, settings, screen) {
         screen.showFeedback(t.mapFeedback(country.name, city?.name, wrong), correct);
         resolve(correct);
       };
+      if (confirmTaps) startDraft();
     });
   }
 
@@ -56,6 +85,7 @@ export function createMapMode(data, settings, screen) {
 
   function skip() {
     answer = null;
+    endDraft();
   }
 
   return { ask, afterAnswer, skip };

@@ -336,6 +336,9 @@ button:disabled { cursor: default; }
 /* the dot chosen by a tap, waiting for "Bestätigen" (touch devices) */
 .world-map .city-dots circle.selected { fill: var(--accent); fill-opacity: 1; stroke: var(--accent); stroke-width: 9; vector-effect: non-scaling-stroke; }
 .world-map .cell-hover { fill: var(--land-hover); fill-opacity: 0.8; pointer-events: none; }
+/* the cell / country chosen by a tap, waiting for "Bestätigen" (touch devices) */
+.world-map .cell-selected { fill: var(--accent); fill-opacity: 0.45; pointer-events: none; }
+.world-map .chosen, .world-map .chosen:hover { fill: var(--accent); }
 .world-map .guess line { stroke: var(--wrong); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .world-map .guess .pin { fill: var(--wrong); stroke: var(--halo); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .world-map .grid { pointer-events: none; }

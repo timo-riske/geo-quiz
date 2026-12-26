@@ -12,17 +12,18 @@ Prototype of a geography quiz on three maps (world, German states, US states) wi
   typed countries only known names count (another city of the map is wrong, unknown text is tried again);
   afterwards the capital is shown. German, English and local names are accepted, small
   spelling mistakes are forgiven (`matchName` in name-matcher.js), shared capitals via `CITY_ALIASES` (config).
-- **Städte finden** (Germany) – a city is named, find it: tap its dot, set a pin or tap its grid cell. With a pin
+- **Städte finden** (Germany) – a city is named, find it: tap its grid cell (the default), set a pin or tap its dot. With a pin
   either a pin up to 25 km away is a hit, or the km are added up and the result is the average per city. Cities asked can stay on the map as green or red dots.
   A slider limits the cities to a minimum population, and NRW can be thinned out (see "Finding cities" below).
-  On touch devices a tap only places the pin or chooses the dot; the pin can be moved (tap again or drag it),
-  another dot can be tapped, and it counts when "Bestätigen" is pressed. A 📱 next to the title shows that
-  a touch device was detected.
+  A 📱 next to the title shows that a touch device was detected.
   When found countries / asked cities stay on the map, they can no longer be clicked (no slip onto them).
 
 On touch devices the map modes (all but "Umriss erkennen") fill the screen (browser full screen where allowed):
 the question stays at the top, answers and buttons float over the bottom edge only while needed.
 The map zooms with two fingers and moves with one once zoomed in ("Ganze Karte" zooms out again; `map-zoom.js`).
+Every tap on the map only chooses (the country, grid cell or dot is highlighted, the pin can be moved or dragged); it counts
+when "Bestätigen" is pressed, so a slip of the finger is no answer. Only the four choices of "Umriss erkennen" count at once.
+"Beenden" needs a second tap ("Wirklich beenden?", within 3 seconds).
 In every mode questions can be skipped if the option is on; a skipped question comes again at the end.
 Light and dark design: "Auto" follows the system setting, the button at the bottom right switches
 (`assets/js/theme.js`; all colours are CSS variables in `style.css`).

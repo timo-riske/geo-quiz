@@ -35,8 +35,8 @@ function formatKm(km) {
  * `settings.cityHelp` "grid": the map has a grid (`settings.gridColumns` wide), tap the cell of the city.
  *   With `settings.gridColumns` "variable" the player picks the grid for each city (buttons below the question,
  *   the last choice stays); a right answer gives GRID_POINTS for that grid, shown next to the right answers.
- * On touch devices (pin and dots) a tap only chooses: the pin can be moved (tap elsewhere or drag it),
- * another dot can be tapped, and it counts when "Bestätigen" is pressed (a finger is less precise than a mouse).
+ * On touch devices a tap only chooses: the pin can be moved (tap elsewhere or drag it), another dot or cell
+ * can be tapped, and it counts when "Bestätigen" is pressed (a finger is less precise than a mouse).
  * `settings.hideBorders`: the borders between the states are not drawn (extra hard).
  * `settings.keepCities`: every city asked stays on the map as a green or red dot,
  *   and its dot can no longer be chosen (no slip onto a city that is done).
@@ -44,7 +44,7 @@ function formatKm(km) {
  */
 export function createCityMode(data, settings, screen) {
   let answer = null;
-  const confirmTaps = ["pin", "dots"].includes(settings.cityHelp) && usesTouch();
+  const confirmTaps = usesTouch();
   let draft = null; // { point, confirm } while a pin or dot waits to be confirmed (confirmTaps)
   const asked = new Set(); // cities kept on the map (keepCities): their dots no longer count
   const map = createWorldMap(data, {
@@ -76,6 +76,8 @@ export function createCityMode(data, settings, screen) {
     );
     map.showGrid(grid);
     map.hoverCell(grid, null);
+    // a cell chosen before the grid changed: the same spot, in the new grid
+    if (draft?.point) map.selectCell(grid, grid.cellAt(draft.point));
   }
 
   if (settings.cityHelp === "grid") useGrid(variableGrid ? FIRST_VARIABLE_GRID : settings.gridColumns);
@@ -172,6 +174,8 @@ export function createCityMode(data, settings, screen) {
   function placeDraft(point) {
     if (withPin) {
       map.showDraftPin(point);
+    } else if (grid) {
+      map.selectCell(grid, grid.cellAt(point));
     } else {
       const chosen = nearestCity(point);
       if (!chosen) return; // tap far away from every dot: keep the previous choice
@@ -186,12 +190,14 @@ export function createCityMode(data, settings, screen) {
     draft = null;
     map.clearDraftPin();
     map.selectCity(null);
+    if (grid) map.selectCell(grid, null);
   }
 
   function startDraft() {
     const confirm = screen.offerConfirm(t.confirm);
     draft = { point: null, confirm };
-    screen.showHint(withPin ? t.pinHint : t.dotHint);
+    // the previous answer stays readable (dots, grid); the hint on the first question and in the pin mode
+    if (!screen.showsResult()) screen.showHint(withPin ? t.pinHint : grid ? t.cellHint : t.dotHint);
     confirm.clicked.then(() => {
       const { point } = draft;
       endDraft();

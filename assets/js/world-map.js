@@ -115,6 +115,22 @@ export function createWorldMap(
   let hoveredDot = null;
   let selectedDot = null;
   let hoveredCell = null; // rect (hoverCell)
+  let selectedCell = null; // rect (selectCell)
+  let chosenCountry = null; // id (selectCountry)
+
+  /** Puts a highlight rect over `cell` of `grid` (hidden for null); creates it below the grid lines. */
+  function placeCellRect(rect, className, grid, cell) {
+    if (!rect) {
+      rect = createSvg("rect", { class: className });
+      svg.insertBefore(rect, svg.querySelector(".grid"));
+    }
+    rect.style.display = cell ? "" : "none";
+    if (cell) {
+      const [x, y, width, height] = grid.rect(cell);
+      Object.entries({ x, y, width, height }).forEach(([name, value]) => rect.setAttribute(name, value));
+    }
+    return rect;
+  }
 
   svg.style.setProperty("--fade-duration", `${FADE_MS}ms`);
   svg.addEventListener("animationend", (event) => {
@@ -183,14 +199,17 @@ export function createWorldMap(
     },
     /** Highlights a grid cell (null: none), below the grid lines. */
     hoverCell(grid, cell) {
-      if (!hoveredCell) {
-        hoveredCell = createSvg("rect", { class: "cell-hover" });
-        svg.insertBefore(hoveredCell, svg.querySelector(".grid"));
-      }
-      hoveredCell.style.display = cell ? "" : "none";
-      if (!cell) return;
-      const [x, y, width, height] = grid.rect(cell);
-      Object.entries({ x, y, width, height }).forEach(([name, value]) => hoveredCell.setAttribute(name, value));
+      hoveredCell = placeCellRect(hoveredCell, "cell-hover", grid, cell);
+    },
+    /** Marks a grid cell (null: none) as chosen, waiting to be confirmed (touch devices). */
+    selectCell(grid, cell) {
+      if (cell || selectedCell) selectedCell = placeCellRect(selectedCell, "cell-selected", grid, cell);
+    },
+    /** Marks a country (null: none) as chosen, waiting to be confirmed (touch devices). */
+    selectCountry(id) {
+      for (const shape of shapes.get(chosenCountry) ?? []) shape.classList.remove("chosen");
+      chosenCountry = id;
+      for (const shape of shapes.get(id) ?? []) shape.classList.add("chosen");
     },
     /**
      * Grid lines with row / column names (see grid.js), kept for the whole game;
