@@ -27,7 +27,8 @@ In every mode questions can be skipped if the option is on; a skipped question c
 Light and dark design: "Auto" follows the system setting, the button at the bottom right switches
 (`assets/js/theme.js`; all colours are CSS variables in `style.css`).
 German and English: the button next to it switches (reloads the page; not offered during a game). Default is German;
-`?lang=en` / `?lang=de` in the address sets the language (and keeps it for later visits, like the button). The pages are written in German, `data-i18n` marks what
+`?map=world` / `?map=ger` / `?map=us` in the address chooses the map (also on `outlines.html`; choosing another map
+updates the address). `?lang=en` / `?lang=de` in the address sets the language (and keeps it for later visits, like the button). The pages are written in German, `data-i18n` marks what
 `assets/js/i18n.js` replaces; all texts built in JS are there too. Country, state and city names come from the data
 (`nameEn`, only where it differs); in English the German name is still accepted when typed.
 The messages of `tools/geo_quiz_admin_server.py` (admin.html) are German only.

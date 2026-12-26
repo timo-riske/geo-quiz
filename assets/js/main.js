@@ -1,5 +1,6 @@
 import {
-  CONTINENTS, MAPS, MIN_POPULATION_STEPS, WHOLE_MAP, countryCount, loadData, questionPool, questionTarget,
+  CONTINENTS, MAPS, MIN_POPULATION_STEPS, WHOLE_MAP, countryCount, loadData, mapFromAddress, mapParam, questionPool,
+  questionTarget,
 } from "./data.js";
 import { touchChecks, usesTouch } from "./device.js";
 import { runGame } from "./game.js";
@@ -121,6 +122,14 @@ async function play(data, settings) {
 function start() {
   fillSelect(form.elements.map, Object.entries(MAPS).map(([key, map]) => [key, map.label]));
   fillSelect(form.elements.continent, Object.entries(CONTINENTS));
+  // ?map=world|ger|us chooses the map; choosing another one updates the address (to share or bookmark it)
+  const requestedMap = mapFromAddress();
+  if (requestedMap) form.elements.map.value = requestedMap;
+  form.elements.map.addEventListener("change", () => {
+    const url = new URL(location.href);
+    url.searchParams.set("map", mapParam(form.elements.map.value));
+    history.replaceState(null, "", url);
+  });
   const loaded = new Map(); // map key -> promise of its data
   let lastSettings = null;
 

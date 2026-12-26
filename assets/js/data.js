@@ -121,6 +121,21 @@ export const MAPS = {
   },
 };
 
+// ?map=… in the address (index.html, outlines.html): short name -> key of MAPS; the keys work too
+const MAP_PARAMS = { world: "world", ger: "germany", us: "usa" };
+
+/** The key of MAPS named by `?map=` in the address, or null (none or unknown). */
+export function mapFromAddress() {
+  const value = new URLSearchParams(location.search).get("map")?.toLowerCase();
+  if (!value) return null;
+  return MAP_PARAMS[value] ?? (value in MAPS ? value : null);
+}
+
+/** The short name for `?map=` of a key of MAPS. */
+export function mapParam(key) {
+  return Object.keys(MAP_PARAMS).find((param) => MAP_PARAMS[param] === key) ?? key;
+}
+
 // Countries below this area (km²) count as small states
 const SMALL_STATE_AREA = 10000;
 

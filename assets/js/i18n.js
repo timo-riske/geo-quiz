@@ -231,8 +231,8 @@ const PAGE_EN = {
   keepFound: 'Found <span data-term="many">countries</span> stay marked',
   loadingMap: "Loading map …",
   play: "Let's go",
-  pageLinks: '<a href="outlines.html">See all outlines</a> · <a href="outlines.html?map=germany">of the German states</a>'
-    + ' · <a href="outlines.html?map=usa">of the US states</a> · <a href="cities.html">See all cities</a>',
+  pageLinks: '<a href="outlines.html">See all outlines</a> · <a href="outlines.html?map=ger">of the German states</a>'
+    + ' · <a href="outlines.html?map=us">of the US states</a> · <a href="cities.html">See all cities</a>',
   done: "Done!",
   again: "Play again",
   menu: "Back to menu",

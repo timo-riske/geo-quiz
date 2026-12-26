@@ -1,4 +1,4 @@
-import { CONTINENTS, MAPS, WHOLE_MAP, byName, countriesOf, loadData } from "./data.js";
+import { CONTINENTS, MAPS, WHOLE_MAP, byName, countriesOf, loadData, mapFromAddress } from "./data.js";
 import { formatNumber } from "./i18n.js";
 import { createOutline } from "./outline.js";
 
@@ -22,8 +22,8 @@ function createContinentSection(data, continent, label, options) {
   return section;
 }
 
-// outlines.html?map=germany shows the German states (see MAPS)
-const mapKey = new URLSearchParams(location.search).get("map") ?? "world";
+// outlines.html?map=ger shows the German states (see mapFromAddress)
+const mapKey = mapFromAddress() ?? "world";
 const map = MAPS[mapKey];
 const data = await loadData(mapKey);
 const gallery = document.getElementById("gallery");
