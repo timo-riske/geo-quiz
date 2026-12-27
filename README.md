@@ -79,6 +79,9 @@ The source files are downloaded to `data/raw/` on the first run.
 
 - `tools/config.py` – which areas count as quiz countries, name overrides, continent views,
   and bounds for outlines (e.g. USA without Alaska, Norway without Svalbard)
+- `tools/borders.py` – moves areas to another country (`AREA_TRANSFERS` in config): Natural Earth draws borders as they
+  are held, the quiz follows the internationally recognised ones (Crimea belongs to Ukraine). The area is joined to the
+  country along their shared border, so no line runs through it.
 - `tools/cities.py` – capitals and well-known cities (the 3 largest per country, and for every other country
   its largest city if it has 150,000+ people); the country of a city is found by its position in the
   country shapes, so it matches what can be clicked. In the game a country without such a city is asked

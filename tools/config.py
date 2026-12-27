@@ -55,6 +55,12 @@ STATE_ALIASES = {
     "DE-RP": ["RLP"],
 }
 
+# Areas moved to another country (tools/borders.py): (from ADM0_A3, to ADM0_A3, (lon, lat) inside the area).
+# Natural Earth draws borders as they are held; the quiz follows the internationally recognised ones.
+AREA_TRANSFERS = [
+    ("RUS", "UKR", (34.1, 45.0)),  # Crimea (Simferopol)
+]
+
 # Natural Earth TYPE values that count as a country for the quiz
 QUIZ_TYPES = {"Sovereign country", "Sovereignty", "Country"}
 

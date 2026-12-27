@@ -6,6 +6,7 @@ The source files are downloaded to data/raw/ on the first run.
 import json
 
 import config
+from borders import apply_area_transfers
 from cities import city_records
 from geo.geometry import feature_polygons
 from names import aliases, display_name, english_name, with_english
@@ -49,7 +50,7 @@ def write_json(path, data):
 
 
 def main():
-    country_features = load_features(config.COUNTRIES_SOURCE)
+    country_features = apply_area_transfers(load_features(config.COUNTRIES_SOURCE))
     countries = sorted((country_record(f) for f in country_features), key=lambda c: c["name"])
     quiz_ids = {c["id"] for c in countries if c["quiz"]}
     place_features = load_features(config.PLACES_SOURCE)
