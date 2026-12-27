@@ -137,6 +137,7 @@ button.primary:disabled, button.primary:disabled:hover { background: var(--land)
 #settings:not(:has(input[value="map"]:checked)) .map-only,
 #settings:not(:has(input[value="outline"]:checked)) .outline-only,
 #settings:not(:has(input[value="cities"]:checked)) .cities-mode-only,
+#settings:has(input[value="typeAll"]:checked) .not-type-all,
 #settings.no-continents .world-only,
 #settings.no-cities .cities-only,
 #settings:not(:has(input[value="cities"]:checked)) .grid-only,
@@ -303,6 +304,22 @@ button.primary:disabled, button.primary:disabled:hover { background: var(--land)
 .world-map .found, .world-map .found:hover { fill: var(--found); }
 .world-map .asked { fill: var(--accent); }
 .world-map.capital-quiz .marker:not(.asked, .correct, .wrong) { display: none; }
+.world-map.type-all-quiz .marker:not(.found, .wrong) { display: none; }
+/* "Alle eintippen": name of a country found (or missed) under the mouse, above and right of it */
+.map-name {
+  position: fixed;
+  z-index: 20;
+  transform: translate(10px, calc(-100% - 10px));
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px var(--shadow);
+  pointer-events: none;
+}
+.map-name[hidden] { display: none; }
 .world-map .correct, .world-map .correct:hover { fill: var(--correct); }
 .world-map .wrong, .world-map .wrong:hover { fill: var(--wrong); }
 /* fade from the answer colour back to the normal colour (duration set in world-map.js) */

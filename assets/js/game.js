@@ -6,6 +6,7 @@ import { WHOLE_MAP, pickQuestions, pickSpreadQuestions, questionPool, questionTa
 import { createGrid } from "./grid.js";
 import { t } from "./i18n.js";
 import { createQuizScreen } from "./quiz-screen.js";
+import { runTypeAll } from "./type-all-mode.js";
 
 const MODES = {
   outline: createOutlineMode,
@@ -56,10 +57,13 @@ async function answerOrSkip(mode, screen, question, canSkip) {
  * With `settings.allowSkip` a question can be skipped; it goes to the end of the queue.
  */
 export async function runGame(data, settings, container, template, onQuit) {
-  const queue = pickGameQuestions(data, settings);
-  const total = queue.length;
   const screen = createQuizScreen(container, template);
   screen.onQuit(onQuit);
+  // "Alle eintippen" has no single questions: all names are typed in any order
+  if (settings.mode === "typeAll") return runTypeAll(data, settings, screen);
+
+  const queue = pickGameQuestions(data, settings);
+  const total = queue.length;
   const mode = MODES[settings.mode](data, settings, screen);
 
   let score = 0;

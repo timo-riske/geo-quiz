@@ -12,6 +12,12 @@ Prototype of a geography quiz on three maps (world, German states, US states) wi
   typed countries only known names count (another city of the map is wrong, unknown text is tried again);
   afterwards the capital is shown. German, English and local names are accepted, small
   spelling mistakes are forgiven (`matchName` in name-matcher.js), shared capitals via `CITY_ALIASES` (config).
+- **Alle eintippen** – type every country (or state) of the map, on the world map of the chosen continent, in any order.
+  A name counts as soon as it is in the text field (German or English, no Enter needed) and turns green on the map; the
+  field empties itself (Niger counts before Nigeria can be typed; then Nigeria is the only one left). Abbreviations
+  ("MI", "Ala.", "NRW") would cut off longer names (Minnesota, Alaska), so they count only with Enter, which also
+  forgives small spelling mistakes.
+  The name of a country found shows under the mouse (on touch devices with a tap). A timer runs; "Auflösen" ends the game and marks the missing ones red (their names are in the result).
 - **Städte finden** (Germany) – a city is named, find it: tap its grid cell (the default), set a pin or tap its dot. With a pin
   either a pin up to 25 km away is a hit, or the km are added up and the result is the average per city. Cities asked can stay on the map as green or red dots.
   A slider limits the cities to a minimum population, and NRW can be thinned out (see "Finding cities" below).

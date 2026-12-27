@@ -66,6 +66,18 @@ const STRINGS = {
     capitalExact: (city) => `Richtig, ${city}!`,
     capitalClose: (city) => `Richtig! Geschrieben wird es „${city}“.`,
     capitalWrong: (chosen, city, terms) => `Leider falsch – nicht ${chosen}, die ${terms.capital} ist ${city}.`,
+    // type-all mode
+    typeAllPrompt: (terms, region) => `Nenne alle ${terms.many}${region ? ` in ${region}` : ""}!`,
+    typeAllProgress: (found, total, time) => `${found} von ${total} · ${time}`,
+    typeAllFound: (name) => `✓ ${name}`,
+    typeAllAlready: (name) => `${name} hast du schon.`,
+    typeAllNotPart: (name, region) => `${name} gehört nicht dazu${region ? ` (nicht in ${region})` : ""}.`,
+    typeAllMissing: (count, terms) => `Es fehlen ${count} ${count === 1 ? terms.one : terms.many} (rot markiert).`,
+    typeAllComplete: (time) => `Alle gefunden – in ${time}!`,
+    typeAllHeadline: (found, total, terms) => (found === total
+      ? `Alle ${total} ${terms.many}!`
+      : `${found} von ${total} ${terms.manyDative}`),
+    typeAllSummary: (time, missing) => `Zeit: ${time}.${missing.length ? ` Gefehlt: ${missing.join(", ")}.` : ""}`,
     // city mode
     whereIs: (city) => `Wo liegt ${city}?`,
     underOneKm: "unter 1 km",
@@ -154,6 +166,17 @@ const STRINGS = {
     capitalExact: (city) => `Right, ${city}!`,
     capitalClose: (city) => `Right! It is spelled "${city}".`,
     capitalWrong: (chosen, city, terms) => `Wrong – not ${chosen}, the ${terms.capital} is ${city}.`,
+    typeAllPrompt: (terms, region) => `Name all ${terms.many}${region ? ` in ${region}` : ""}!`,
+    typeAllProgress: (found, total, time) => `${found} of ${total} · ${time}`,
+    typeAllFound: (name) => `✓ ${name}`,
+    typeAllAlready: (name) => `You already have ${name}.`,
+    typeAllNotPart: (name, region) => `${name} is not part of this${region ? ` (not in ${region})` : ""}.`,
+    typeAllMissing: (count, terms) => `${count} ${count === 1 ? terms.one : terms.many} missing (marked red).`,
+    typeAllComplete: (time) => `All found – in ${time}!`,
+    typeAllHeadline: (found, total, terms) => (found === total
+      ? `All ${total} ${terms.many}!`
+      : `${found} of ${total} ${terms.many}`),
+    typeAllSummary: (time, missing) => `Time: ${time}.${missing.length ? ` Missing: ${missing.join(", ")}.` : ""}`,
     whereIs: (city) => `Where is ${city}?`,
     underOneKm: "under 1 km",
     dotRight: (city) => `Right, that is ${city}!`,
@@ -208,6 +231,7 @@ const PAGE_EN = {
   modeMap: '<strong>Find on the map</strong> Where is <span data-term="thisOne">this country</span>?',
   modeCapitals: '<strong>Type the <span data-term="capitals">capitals</span></strong> '
     + 'What is the <span data-term="capital">capital</span> <span data-term="ofThisOne">of this country</span>?',
+  modeTypeAll: '<strong>Type them all</strong> How many <span data-term="many">countries</span> do you know?',
   modeCities: "<strong>Find cities</strong> Where is this city?",
   target: "Asked for",
   region: "Region",
